@@ -1,5 +1,7 @@
 import { useState } from "react";
 import "./auth.css";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { auth } from "../lib/firebase";
 
 const Auth = () => {
   const [mode, setMode] = useState("login"); // login | register
@@ -14,20 +16,36 @@ const Auth = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const formData = new FormData(e.target);
+
+    const {name, email, password} = Object.fromEntries(formData)
 
     if (mode === "register" && form.password !== form.confirmPassword) {
       alert("Passwords do not match");
       return;
     }
 
+    try {
+
+      const res = await createUserWithEmailAndPassword(auth, email, password)
+      
+    } catch (error) {
+      console.log(error.code);
+      
+    }
+
+
+
     console.log(mode, form);
   };
 
   return (
     <div className="auth-container">
-      <form className="auth-form" onSubmit={handleSubmit}>
+      <form onSubmit = {handleSubmit}
+      className="auth-form">
         <h2>{mode === "login" ? "Login" : "Create Account"}</h2>
 
         {mode === "register" && (
