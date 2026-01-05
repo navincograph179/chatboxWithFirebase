@@ -6,16 +6,30 @@ import {
 } from "firebase/auth";
 import { auth, db } from "../lib/firebase";
 import { doc, setDoc } from "firebase/firestore";
+import upload from "../lib/upload";
 
 const Auth = () => {
-  const [avatar, setAvatar] = useState(null);
   const [mode, setMode] = useState("login"); // login | register
+  {/* Avatar state and handler */}
+  const [avatar, setAvatar] = useState({
+    file: null,
+    url : "",
+  });
+  {/* Handle avatar file selection */}
+  const handleAvatar = (e) => {
+    if(e.target.files[0]) {
+      setAvatar({
+        file: e.target.files[0],
+        url: URL.createObjectURL(e.target.files[0]),
+      })
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target)
 
-    const { name, email, password, confirmPassword } = Object.fromEntries(formData);
+    const { username, email, password, confirmPassword } = Object.fromEntries(formData);
 
     if (mode === "register" && password !== confirmPassword) {
       alert("Passwords do not match");
@@ -26,9 +40,11 @@ const Auth = () => {
       if (mode === "register") {
 
         const res = await createUserWithEmailAndPassword(auth, email, password);
+        const imgUrl = await upload(avatar.file);
         await setDoc(doc(db, "users", res.user.uid), {
-          name,
+          username,
           email,
+          avatar: imgUrl,
           id: res.user.uid,
           block: []
         });
@@ -37,12 +53,8 @@ const Auth = () => {
         await setDoc(doc(db, "userchats", res.user.uid), {
           chat : [],
         })
-
-        alert("Account created");
       } else {
-        await signInWithEmailAndPassword(auth, email, password);
-        alert("Congratulations! Logged in");
-      }
+        await signInWithEmailAndPassword(auth, email, password);      }
     } catch (error) {
       alert(error.code);
     }
@@ -58,7 +70,7 @@ const Auth = () => {
             <div className="avatar-wrapper">
               <img
                 src={
-                  avatar ? URL.createObjectURL(avatar) : "/avatar.png"
+                  avatar.url || "/avatar.png"
                 }
                 alt=""
                 className="avatar-img"
@@ -69,7 +81,7 @@ const Auth = () => {
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={(e) => setAvatar(e.target.files[0])}
+                  onChange={handleAvatar}
                   hidden
                 />
               </label>
@@ -77,8 +89,8 @@ const Auth = () => {
 
             <input
               type="text"
-              name="name"
-              placeholder="Full Name"
+              name="username"
+              placeholder="Username"
               required
             />
           </div>

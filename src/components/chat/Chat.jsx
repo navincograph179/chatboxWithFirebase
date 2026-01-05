@@ -6,12 +6,15 @@ const Chat = () => {
 
   const [openEmojiPicker, setOpenEmojiPicker] = useState(false);
   const [text, setText] = useState("");
+  const [chat, setChat] = useState();
 
   const endRef = useRef(null)
 
   useEffect(()=> {
     endRef.current?.scrollIntoView({behavior: "smooth"});
   },[])
+
+  useEffect(() =>{},{});
 
   const handleEmoji = (e) => {
     setText(prev => prev + e.emoji);

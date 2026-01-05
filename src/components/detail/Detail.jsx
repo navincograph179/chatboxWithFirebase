@@ -1,14 +1,18 @@
 import React from 'react'
 import './detail.css'
+import { signOut } from "firebase/auth";
+import { auth } from '../lib/firebase';
+import { useUserStore } from '../lib/userStore';
 
 const Detail = () => {
+  const {currentUser} = useUserStore();
   return (
     <div className='detail'>
 
       {/* User details */}
       <div className="user">
-        <img src="./avatar.png" alt="" />
-        <h2>John Doe</h2>
+        <img src={currentUser?.avatar || "./avatar.png"} alt="" />
+        <h2>{currentUser.username}</h2>
         <p>Lorem ipsum dolor sit amet.</p>
       </div>
 
@@ -88,7 +92,7 @@ const Detail = () => {
         {/* Block User Button */}
         <div className="btn-group">
           <button>Block User</button>
-          <button className='logout-btn'>Logout</button>
+          <button className='logout-btn' onClick={() => signOut(auth)} >Logout</button>
         </div>
       </div>
 
